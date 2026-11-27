@@ -2,15 +2,15 @@
 
 ## Datos del estudiante
 
-Apellidos: TU_APELLIDO
+Apellidos: Calle Argana
 
-Nombres: TU_NOMBRE
+Nombres: Yamil Rodrigo
 
-Paralelo: TU_PARALELO
+Paralelo: B
 
-CI: TU_CI
+CI: 10066719
 
-Fecha: 26/11/2026
+Fecha: 30/11/2026
 
 ## Descripción
 
