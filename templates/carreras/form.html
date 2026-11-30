@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<h2>Formulario Carrera</h2>
+
+<form method="POST">
+
+<label>
+
+Nombre
+
+</label>
+
+<input
+type="text"
+name="nombre"
+class="form-control mb-3"
+value="{{ carrera.nombre if carrera else '' }}"
+required>
+
+<label>
+
+Descripción
+
+</label>
+
+<textarea
+name="descripcion"
+class="form-control mb-3">
+
+{{ carrera.descripcion if carrera else '' }}
+
+</textarea>
+
+<button
+class="btn btn-primary">
+
+Guardar
+
+</button>
+
+<a href="/carreras"
+class="btn btn-secondary">
+
+Cancelar
+
+</a>
+
+</form>
+
+{% endblock %}

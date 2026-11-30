@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<h2>{{ carrera.nombre }}</h2>
+
+<p>
+
+{{ carrera.descripcion }}
+
+</p>
+
+<h4>Estudiantes</h4>
+
+<ul>
+
+{% for estudiante in estudiantes %}
+
+<li>
+
+{{ estudiante.nombre }}
+
+</li>
+
+{% endfor %}
+
+</ul>
+
+<a href="/carreras"
+class="btn btn-primary">
+
+Volver
+
+</a>
+
+{% endblock %}

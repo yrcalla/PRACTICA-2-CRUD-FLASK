@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<h2>Formulario Estudiante</h2>
+
+<form method="POST">
+
+<label>Nombre</label>
+
+<input
+type="text"
+name="nombre"
+class="form-control mb-3"
+value="{{ estudiante.nombre if estudiante else '' }}"
+required>
+
+<label>Email</label>
+
+<input
+type="email"
+name="email"
+class="form-control mb-3"
+value="{{ estudiante.email if estudiante else '' }}"
+required>
+
+<label>Carrera</label>
+
+<select
+name="carrera_id"
+class="form-control mb-3">
+
+{% for carrera in carreras %}
+
+<option value="{{ carrera.id }}">
+
+{{ carrera.nombre }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+<button class="btn btn-primary">
+
+Guardar
+
+</button>
+
+<a href="/estudiantes"
+class="btn btn-secondary">
+
+Cancelar
+
+</a>
+
+</form>
+
+{% endblock %}

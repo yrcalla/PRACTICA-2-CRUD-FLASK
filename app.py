@@ -12,6 +12,15 @@ conexion.close()
 
 app = Flask(__name__)
 app.secret_key = "mi_clave_secreta"
+@app.route('/')
+
+def inicio():
+
+    return render_template(
+        'inicio.html'
+    )
+
+
 @app.route('/carreras')
 def listar_carreras():
 
@@ -63,9 +72,8 @@ def crear_carrera():
 
             return redirect('/carreras')
 
-        except:
-
-            flash("Error al guardar")
+        except Exception as e:
+            flash(str(e))
 
         finally:
             conexion.close()
@@ -154,58 +162,95 @@ def eliminar_carrera(id):
 @app.route('/estudiantes')
 def listar_estudiantes():
 
-    pagina = request.args.get('pagina',1,type=int)
+    pagina = request.args.get(
+        'pagina',
+        1,
+        type=int
+    )
 
-    buscar = request.args.get('buscar','')
+    buscar = request.args.get(
+        'buscar',
+        ''
+    )
 
     carrera = request.args.get(
         'carrera',
-        '',
-        type=str
+        ''
     )
 
     limite = 5
 
-    offset = (pagina-1)*limite
+    offset = (pagina - 1) * limite
 
     conexion = conectar()
-    cursor = conexion.cursor(dictionary=True)
+
+    cursor = conexion.cursor(
+        dictionary=True
+    )
 
     sql = """
     SELECT e.*,
            c.nombre carrera
     FROM estudiantes e
     JOIN carreras c
-    ON e.carrera_id=c.id
+    ON e.carrera_id = c.id
     WHERE 1=1
     """
 
-    valores=[]
+    valores = []
 
     if buscar:
 
-        sql += " AND e.nombre LIKE %s"
-        valores.append(f"%{buscar}%")
+        sql += """
+        AND e.nombre LIKE %s
+        """
+
+        valores.append(
+            f"%{buscar}%"
+        )
 
     if carrera:
 
-        sql += " AND e.carrera_id=%s"
-        valores.append(carrera)
+        sql += """
+        AND e.carrera_id = %s
+        """
 
-    sql += " LIMIT %s OFFSET %s"
+        valores.append(
+            carrera
+        )
 
-    valores.extend([limite,offset])
+    sql += """
+    LIMIT %s OFFSET %s
+    """
 
-    cursor.execute(sql,valores)
+    valores.extend([
+        limite,
+        offset
+    ])
+
+    cursor.execute(
+        sql,
+        valores
+    )
 
     estudiantes = cursor.fetchall()
+
+    cursor.execute(
+        "SELECT * FROM carreras"
+    )
+
+    carreras = cursor.fetchall()
 
     conexion.close()
 
     return render_template(
         'estudiantes/lista.html',
-        estudiantes=estudiantes
+        estudiantes=estudiantes,
+        carreras=carreras,
+        pagina=pagina
     )
+
+   
 
 @app.route('/estudiantes/nuevo',
 methods=['GET','POST'])
@@ -245,9 +290,8 @@ def crear_estudiante():
 
             return redirect('/estudiantes')
 
-        except:
-
-            flash("Error al guardar")
+        except Exception as e:
+            flash(str(e))
 
     return render_template(
         'estudiantes/form.html',
@@ -290,6 +334,87 @@ def pagina_no_encontrada(error):
     return render_template(
         "404.html"
     ),404
+
+
+@app.route('/estudiantes/<int:id>/editar',
+methods=['GET','POST'])
+def editar_estudiante(id):
+
+    conexion = conectar()
+    cursor = conexion.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT * FROM carreras"
+    )
+
+    carreras = cursor.fetchall()
+
+    if request.method == 'POST':
+
+        nombre = request.form['nombre']
+        email = request.form['email']
+        carrera_id = request.form['carrera_id']
+
+        cursor = conexion.cursor()
+
+        cursor.execute("""
+        UPDATE estudiantes
+        SET nombre=%s,
+            email=%s,
+            carrera_id=%s
+        WHERE id=%s
+        """,
+        (nombre,email,carrera_id,id))
+
+        conexion.commit()
+
+        flash("Estudiante actualizado")
+
+        return redirect('/estudiantes')
+
+    cursor = conexion.cursor(dictionary=True)
+
+    cursor.execute(
+        """
+        SELECT *
+        FROM estudiantes
+        WHERE id=%s
+        """,
+        (id,)
+    )
+
+    estudiante = cursor.fetchone()
+
+    conexion.close()
+
+    return render_template(
+        'estudiantes/form.html',
+        estudiante=estudiante,
+        carreras=carreras
+    )
+
+@app.route('/estudiantes/<int:id>/eliminar')
+def eliminar_estudiante(id):
+
+    conexion = conectar()
+
+    cursor = conexion.cursor()
+
+    cursor.execute(
+        """
+        DELETE FROM estudiantes
+        WHERE id=%s
+        """,
+        (id,)
+    )
+
+    conexion.commit()
+
+    conexion.close()
+
+    flash("Estudiante eliminado")
+
+    return redirect('/estudiantes')
 
 
 if __name__ == "__main__":

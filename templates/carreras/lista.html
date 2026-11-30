@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block contenido %}
+
+<h2>Carreras</h2>
+
+<a href="/carreras/nuevo"
+class="btn btn-success mb-3">
+
+Nueva Carrera
+
+</a>
+
+<table class="table table-bordered">
+
+<tr>
+
+<th>ID</th>
+<th>Nombre</th>
+<th>Descripción</th>
+<th>Estudiantes</th>
+<th>Acciones</th>
+
+</tr>
+
+{% for carrera in carreras %}
+
+<tr>
+
+<td>{{ carrera.id }}</td>
+
+<td>{{ carrera.nombre }}</td>
+
+<td>{{ carrera.descripcion }}</td>
+
+<td>{{ carrera.cantidad }}</td>
+
+<td>
+
+<a href="/carreras/{{ carrera.id }}"
+class="btn btn-info btn-sm">
+Ver
+</a>
+
+<a href="/carreras/{{ carrera.id }}/editar"
+class="btn btn-warning btn-sm">
+Editar
+</a>
+
+<a href="/carreras/{{ carrera.id }}/eliminar"
+class="btn btn-danger btn-sm"
+onclick="return confirm('¿Eliminar carrera?')">
+Eliminar
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}
